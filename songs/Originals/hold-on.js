@@ -7,7 +7,7 @@ window.songbookSongs.push({
 [G] [D/F#] [Em7] [Cadd9]
 
 {Verse}
-[1]Hold on to the [2]morning light
+[I]Hold on to the [IV]morning light
 [Em7]Let the road lead [Cadd9]home tonight
 [G]Every step and [D/F#]every mile
 [Em7]Brings us back to [Cadd9]stay awhile

@@ -164,7 +164,7 @@
   showLibraryErrors();
 
   function chordText(symbol, lineNumber, messages) {
-    const chord = music.parseChord(symbol);
+    const chord = music.parseChord(symbol, active.parsedKey);
     if (!chord) {
       messages.add("Line " + lineNumber + ": unrecognized chord [" + symbol + "]; left unchanged.");
       return symbol;

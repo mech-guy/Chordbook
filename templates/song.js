@@ -8,7 +8,7 @@ window.songbookSongs.push({
 [Am]Put chords before the [F]word or syllable
 
 {Instrumental}
-[C] [G/B] [Am7] [F]
+[I] [V/7] [vi7] [IV]
 
 {Chorus}
 [F]Add another [C]section

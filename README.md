@@ -58,6 +58,7 @@ startup, so switching between songs needs no additional requests.
 
 - Put section names on their own line in braces. Blank lines separate passages.
 - Put chords in square brackets before the associated word or syllable.
+  You can write letter chords, Roman numerals, or both in the same chart.
   Chords stay above their lyric fragments as lines wrap on smaller screens.
 - Plain lyrics and chord-only lines are supported.
 - Keys can be major (`C`, `Bb`, `F#`) or minor (`Am`, `C#m`, `Bb minor`).
@@ -73,6 +74,9 @@ startup, so switching between songs needs no additional requests.
 
 ### Roman numeral convention
 
+For example, with `key: "C"`, write `[I] [V/7] [vi7] [IV]` instead of
+`[C] [G/B] [Am7] [F]`. The display selector works either way.
+
 Numerals are relative to the **written tonic and mode**: major keys use the major
 scale and minor keys use the natural minor scale. Uppercase numerals are major chords and lowercase numerals
 are minor chords. Chord labels use a serif font with a barred uppercase `I` and
@@ -86,8 +90,10 @@ dominants such as `V/V`:
 | C | C Dm G/B Bdim G7 | I ii V/7 vii° V7 |
 | Am | Am F C G | i VI III VII |
 
-Slash bass degrees follow the same scale. In A minor, `Am/C` is `i/3` and
-`E7/G#` is `V7/#7`: the raised seventh is marked relative to natural minor.
+Use `/1` through `/7` for bass degrees, with an optional `b` or `#` accidental,
+not secondary-dominant notation like `V/V`. The `6/9` extension stays intact
+(`I6/9` or `I6/9/3` with a bass). In A minor, `Am/C` is `i/3` and `E7/G#`
+is `V7/#7`: the raised seventh is marked relative to natural minor.
 
 Accidentals use ASCII `b` and `#`. Enharmonic spelling matters: in C, `F#` is
 `#IV` and `Gb` is `bV`. Transposition changes the displayed key and letter chords

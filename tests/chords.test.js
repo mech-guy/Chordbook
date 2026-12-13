@@ -5,9 +5,10 @@ const assert = require("node:assert/strict");
 const music = require("../assets/chords.js");
 
 function format(symbol, key, offset = 0, notation = "letters") {
-  const chord = music.parseChord(symbol);
+  const parsedKey = music.parseKey(key);
+  const chord = music.parseChord(symbol, parsedKey);
   assert.ok(chord, "Expected a supported chord: " + symbol);
-  return music.formatChord(chord, music.parseKey(key), offset, notation);
+  return music.formatChord(chord, parsedKey, offset, notation);
 }
 
 test("transposes roots and slash basses while preserving qualities", () => {
@@ -40,6 +41,34 @@ test("uses the key's mode for scale degrees and slash basses", () => {
     ["i/3", "iv/6", "V7/#7", "#vi\u00b0", "#vii\u00b0"]);
   assert.deepEqual(["C#m", "D#dim", "E", "F#m", "G#m", "A", "B"].map((chord) => format(chord, "C#m", 0, "roman")),
     ["i", "ii\u00b0", "III", "iv", "v", "VI", "VII"]);
+});
+
+test("reads a mix of Roman and letter chords against the written key", () => {
+  const chords = ["I", "G/B", "vi7", "IV", "vii\u00b07", "vii\u00f87", "I+",
+    "Imaj7", "V7(b9)", "I6/9/3", "N.C."];
+  assert.deepEqual(chords.map((chord) => format(chord, "C")),
+    ["C", "G/B", "Am7", "F", "Bdim7", "Bm7b5", "Caug", "Cmaj7", "G7(b9)", "C6/9/E", "N.C."]);
+  assert.deepEqual(chords.map((chord) => format(chord, "C", 2, "roman")),
+    ["I", "V/7", "vi7", "IV", "vii\u00b07", "vii\u00f87", "I+", "Imaj7", "V7(b9)", "I6/9/3", "N.C."]);
+});
+
+test("transposes Roman roots and basses with their scale-degree spelling", () => {
+  const chords = ["i", "VI", "III", "VII", "V7/#7", "iv/6"];
+  assert.deepEqual(chords.map((chord) => format(chord, "Am")),
+    ["Am", "F", "C", "G", "E7/G#", "Dm/F"]);
+  assert.deepEqual(chords.map((chord) => format(chord, "Am", 4)),
+    ["C#m", "A", "E", "B", "G#7/B#", "F#m/A"]);
+  assert.deepEqual(chords.map((chord) => format(chord, "Am", 4, "roman")), chords);
+  assert.equal(format("#IV", "C", 2), "G#");
+  assert.equal(format("\u266dV", "C", 2), "Ab");
+});
+
+test("rejects invalid Roman numerals and unsupported slash syntax", () => {
+  const key = music.parseKey("C");
+  for (const chord of ["VIII", "vIi", "Iaj7", "V/V", "I/8", "V/77", "ii7("]) {
+    assert.equal(music.parseChord(chord, key), null, chord);
+  }
+  assert.equal(music.parseChord("I"), null, "Roman input requires a written key");
 });
 
 test("spells diatonic chords correctly in sharp and flat keys", () => {

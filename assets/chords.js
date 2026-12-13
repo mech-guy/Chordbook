@@ -32,12 +32,12 @@
     return tonic ? { tonic, minor: match[2] === "m" || match[2] === " minor" } : null;
   }
 
-  function parseChord(text) {
+  function parseChord(text, key) {
     if (typeof text !== "string") return null;
     if (/^(N\.C\.|NC)$/.test(text)) return { unpitched: true, text };
     const normalized = text.replaceAll("\u266f", "#").replaceAll("\u266d", "b");
     const match = /^([A-G](?:#{1,2}|b{1,2})?)(.*)$/.exec(normalized);
-    if (!match) return null;
+    if (!match) return key ? parseRomanChord(normalized, key) : null;
     let quality = match[2];
     let bass = null;
     const slash = /\/([A-G](?:#{1,2}|b{1,2})?)$/.exec(quality);
@@ -45,14 +45,34 @@
       bass = parseNote(slash[1]);
       quality = quality.slice(0, slash.index);
     }
-    if (!/^(?:(?:maj|min|dim|aug|sus|add|omit|no|m|M)|[0-9+()\u00b0\u00f8\u0394,-]|[#b/](?=\d))*$/.test(quality)) return null;
+    return validQuality(quality) ? { root: parseNote(match[1]), quality, bass } : null;
+  }
+
+  function validQuality(quality) {
+    if (!/^(?:(?:maj|min|dim|aug|sus|add|omit|no|m|M)|[0-9+()\u00b0\u00f8\u0394,-]|[#b/](?=\d))*$/.test(quality)) return false;
     let depth = 0;
     for (const char of quality) {
       if (char === "(") depth++;
-      if (char === ")" && --depth < 0) return null;
+      if (char === ")" && --depth < 0) return false;
     }
-    if (depth !== 0) return null;
-    return { root: parseNote(match[1]), quality, bass };
+    return depth === 0;
+  }
+
+  function parseRomanChord(text, key) {
+    const match = /^(#+|b+)?(VII|III|VI|IV|II|V|I|vii|iii|vi|iv|ii|v|i)(.*)$/.exec(text);
+    if (!match) return null;
+    const [, prefix = "", numeral, suffix] = match;
+    const root = noteFromDegree({ prefix, index: romanNumerals.indexOf(numeral.toUpperCase()) }, key);
+    const slash = /\/(#+|b+)?([1-7])$/.exec(suffix);
+    const bass = slash ? noteFromDegree({ prefix: slash[1] || "", index: Number(slash[2]) - 1 }, key) : null;
+    let quality = slash ? suffix.slice(0, slash.index) : suffix;
+    // Numeric slashes mark bass degrees, except in the 6/9 extension.
+    if (!validQuality(quality) || quality.replaceAll("6/9", "").includes("/") || /^m(?!aj)/.test(quality)) return null;
+    if (quality.startsWith("\u00f87")) quality = "m7b5" + quality.slice(2);
+    else if (quality.startsWith("\u00b0")) quality = "dim" + quality.slice(1);
+    else if (quality.startsWith("+")) quality = "aug" + quality.slice(1);
+    else if (numeral === numeral.toLowerCase() && !/^(?:dim|aug|\u00f8)/.test(quality)) quality = "m" + quality;
+    return { root, quality, bass, roman: true };
   }
 
   function targetKey(key, offset) {
@@ -72,6 +92,19 @@
     let alteration = mod(note.pitch - key.tonic.pitch - intervals[index]);
     if (alteration > 6) alteration -= 12;
     return { prefix: alteration < 0 ? "b".repeat(-alteration) : "#".repeat(alteration), index };
+  }
+
+  function spellNote(letter, pitch) {
+    let accidental = mod(pitch - naturalPitches[letter]);
+    if (accidental > 6) accidental -= 12;
+    return { letter, pitch, name: letter + (accidental < 0 ? "b".repeat(-accidental) : "#".repeat(accidental)) };
+  }
+
+  function noteFromDegree({ prefix, index }, key) {
+    const intervals = key.minor ? minorIntervals : majorIntervals;
+    const letter = letters[mod(letters.indexOf(key.tonic.letter) + index, 7)];
+    const alteration = prefix.startsWith("b") ? -prefix.length : prefix.length;
+    return spellNote(letter, mod(key.tonic.pitch + intervals[index] + alteration));
   }
 
   function romanDegree(note, key, lowercase) {
@@ -107,9 +140,7 @@
     const pitch = mod(note.pitch + offset);
     if (mod(note.pitch - key.tonic.pitch) === majorIntervals[scaleIndex]) {
       const letter = letters[mod(letters.indexOf(target.tonic.letter) + scaleIndex, 7)];
-      let accidental = mod(pitch - naturalPitches[letter]);
-      if (accidental > 6) accidental -= 12;
-      return letter + (accidental < 0 ? "b".repeat(-accidental) : "#".repeat(accidental));
+      return spellNote(letter, pitch).name;
     }
     const flats = (target.minor ? flatMinor : flatMajor).has(target.tonic.name);
     return (flats ? flatNotes : sharpNotes)[pitch];
@@ -121,7 +152,10 @@
       const { lowercase, suffix } = romanQuality(chord.quality);
       return romanDegree(chord.root, key, lowercase) + suffix + (chord.bass ? "/" + bassDegree(chord.bass, key) : "");
     }
-    const format = (note) => transposeNote(note, key, offset);
+    const target = chord.roman ? targetKey(key, offset) : null;
+    const format = (note) => target
+      ? noteFromDegree(scaleDegree(note, key), target).name
+      : transposeNote(note, key, offset);
     return format(chord.root) + chord.quality + (chord.bass ? "/" + format(chord.bass) : "");
   }
 
