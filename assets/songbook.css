@@ -106,7 +106,7 @@ article { background: var(--surface); border: 1px solid var(--panel-border); bor
 .chart-line { line-height: 1.5; }
 .word { display: inline-flex; vertical-align: bottom; margin-inline-end: 0.35em; margin-bottom: 0.6rem; max-width: 100%; flex-wrap: wrap; }
 .fragment { display: inline-flex; flex-direction: column; justify-content: end; min-width: 0; max-width: 100%; }
-.chord { color: var(--chord); font-weight: 700; font-size: 0.95rem; padding-inline-end: 0.12em; }
+.chord { color: var(--chord); font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 0.95rem; padding-inline-end: 0.12em; }
 .lyric { overflow-wrap: anywhere; }
 .chord-only .lyric { display: none; }
 .chord-only .word { margin-inline-end: 1.5em; }

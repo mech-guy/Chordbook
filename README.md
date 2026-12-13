@@ -75,7 +75,8 @@ startup, so switching between songs needs no additional requests.
 
 Numerals are relative to the **written tonic and mode**: major keys use the major
 scale and minor keys use the natural minor scale. Uppercase numerals are major chords and lowercase numerals
-are minor chords. Diminished chords use `°`, half-diminished chords (`m7b5`) use
+are minor chords. Chord labels use a serif font with a barred uppercase `I` and
+a dotted lowercase `i`. Diminished chords use `°`, half-diminished chords (`m7b5`) use
 `ø7`, and augmented chords use `+`. Other extensions are kept. Slash basses are
 shown as Arabic scale degrees (`V/7`), which avoids confusion with secondary
 dominants such as `V/V`:
