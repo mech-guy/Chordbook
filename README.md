@@ -73,8 +73,8 @@ startup, so switching between songs needs no additional requests.
 
 ### Roman numeral convention
 
-Numerals are relative to the **written tonic**, using major-scale degree labels
-even for minor keys. Uppercase numerals are major chords and lowercase numerals
+Numerals are relative to the **written tonic and mode**: major keys use the major
+scale and minor keys use the natural minor scale. Uppercase numerals are major chords and lowercase numerals
 are minor chords. Diminished chords use `°`, half-diminished chords (`m7b5`) use
 `ø7`, and augmented chords use `+`. Other extensions are kept. Slash basses are
 shown as Arabic scale degrees (`V/7`), which avoids confusion with secondary
@@ -83,7 +83,10 @@ dominants such as `V/V`:
 | Written key | Chords | Roman numerals |
 | --- | --- | --- |
 | C | C Dm G/B Bdim G7 | I ii V/7 vii° V7 |
-| Am | Am F C G | i bVI bIII bVII |
+| Am | Am F C G | i VI III VII |
+
+Slash bass degrees follow the same scale. In A minor, `Am/C` is `i/3` and
+`E7/G#` is `V7/#7`: the raised seventh is marked relative to natural minor.
 
 Accidentals use ASCII `b` and `#`. Enharmonic spelling matters: in C, `F#` is
 `#IV` and `Gb` is `bV`. Transposition changes the displayed key and letter chords

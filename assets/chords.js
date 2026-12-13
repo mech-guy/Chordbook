@@ -4,6 +4,7 @@
   const letters = ["C", "D", "E", "F", "G", "A", "B"];
   const naturalPitches = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const majorIntervals = [0, 2, 4, 5, 7, 9, 11];
+  const minorIntervals = [0, 2, 3, 5, 7, 8, 10];
   const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
   const sharpNotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const flatNotes = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
@@ -64,10 +65,11 @@
     return key.tonic.name + (key.minor ? "m" : "");
   }
 
-  // Returns the accidental prefix and zero-based major-scale degree of a note.
+  // Returns the accidental prefix and zero-based degree in the key's scale.
   function scaleDegree(note, key) {
     const index = mod(letters.indexOf(note.letter) - letters.indexOf(key.tonic.letter), 7);
-    let alteration = mod(note.pitch - key.tonic.pitch - majorIntervals[index]);
+    const intervals = key.minor ? minorIntervals : majorIntervals;
+    let alteration = mod(note.pitch - key.tonic.pitch - intervals[index]);
     if (alteration > 6) alteration -= 12;
     return { prefix: alteration < 0 ? "b".repeat(-alteration) : "#".repeat(alteration), index };
   }

@@ -20,14 +20,26 @@ test("transposes roots and slash basses while preserving qualities", () => {
 
 test("uses tonic-relative Roman numerals for major and minor keys", () => {
   assert.deepEqual(["C", "Dm", "G/B", "Bdim", "G7"].map((chord) => format(chord, "C", 0, "roman")), ["I", "ii", "V/7", "vii\u00b0", "V7"]);
-  assert.deepEqual(["G/B", "C/Eb", "F/A"].map((chord) => format(chord, "Am", 0, "roman")), ["bVII/2", "bIII/b5", "bVI/1"]);
-  assert.deepEqual(["Am", "F", "C", "G"].map((chord) => format(chord, "Am", 0, "roman")), ["i", "bVI", "bIII", "bVII"]);
+  assert.deepEqual(["G/B", "C/Eb", "F/A"].map((chord) => format(chord, "Am", 0, "roman")), ["VII/2", "III/b5", "VI/1"]);
+  assert.deepEqual(["Am", "F", "C", "G"].map((chord) => format(chord, "Am", 0, "roman")), ["i", "VI", "III", "VII"]);
   assert.deepEqual(["Cmaj7", "CM7", "Dm7", "Dmin7", "Bm7b5", "Caug", "C+7", "Bdim7", "Dmadd9"].map((chord) => format(chord, "C", 0, "roman")),
     ["Imaj7", "IM7", "ii7", "ii7", "vii\u00f87", "I+", "I+7", "vii\u00b07", "iiadd9"]);
   assert.equal(format("G/B", "C", 2, "roman"), "V/7");
   assert.equal(format("F#", "C", 0, "roman"), "#IV");
   assert.equal(format("Gbm", "C", 0, "roman"), "bv");
   assert.equal(format("N.C.", "C", 0, "roman"), "N.C.");
+});
+
+test("uses the key's mode for scale degrees and slash basses", () => {
+  const chords = ["C", "Dm", "Eb", "Fm", "Gm", "Ab", "Bb"];
+  assert.deepEqual(chords.map((chord) => format(chord, "C major", 0, "roman")),
+    ["I", "ii", "bIII", "iv", "v", "bVI", "bVII"]);
+  assert.deepEqual(chords.map((chord) => format(chord, "C minor", 0, "roman")),
+    ["I", "ii", "III", "iv", "v", "VI", "VII"]);
+  assert.deepEqual(["Am/C", "Dm/F", "E7/G#", "F#dim", "G#dim"].map((chord) => format(chord, "Am", 0, "roman")),
+    ["i/3", "iv/6", "V7/#7", "#vi\u00b0", "#vii\u00b0"]);
+  assert.deepEqual(["C#m", "D#dim", "E", "F#m", "G#m", "A", "B"].map((chord) => format(chord, "C#m", 0, "roman")),
+    ["i", "ii\u00b0", "III", "iv", "v", "VI", "VII"]);
 });
 
 test("spells diatonic chords correctly in sharp and flat keys", () => {
