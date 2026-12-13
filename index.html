@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chord Songbook</title>
+  <link rel="stylesheet" href="assets/songbook.css">
+</head>
+<body>
+  <div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="Song library">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Library</span>
+      <button id="sidebar-close" class="icon-button" type="button" aria-controls="sidebar" aria-label="Collapse sidebar" title="Collapse sidebar" hidden>&laquo;</button>
+    </div>
+    <div class="sidebar-search">
+      <label for="song-search" class="visually-hidden">Search songs</label>
+      <input id="song-search" type="search" placeholder="Search title or folder" autocomplete="off">
+      <p id="song-count" class="song-count" aria-live="polite"></p>
+    </div>
+    <nav class="sidebar-nav" aria-label="Song folders">
+      <div id="song-tree" class="song-tree"></div>
+    </nav>
+    <button id="theme-toggle" type="button" role="switch" aria-checked="false" hidden>
+      Dark mode <span class="theme-track" aria-hidden="true"></span>
+    </button>
+  </aside>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <main>
+    <header class="toolbar">
+      <h1 class="visually-hidden">Chord Songbook</h1>
+      <button id="sidebar-open" class="icon-button" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Show song library" title="Show song library" hidden>&#9776;</button>
+      <fieldset id="chart-controls" aria-label="Chart controls" disabled>
+        <label for="notation" class="visually-hidden">Chord notation</label>
+        <select id="notation">
+          <option value="letters">Letters</option>
+          <option value="roman">Roman numerals</option>
+        </select>
+        <div class="transpose-buttons" role="group" aria-label="Transpose">
+          <button id="transpose-down" type="button" aria-label="Transpose down one semitone">-</button>
+          <output id="current-key" aria-live="polite">Key: --</output>
+          <button id="transpose-up" type="button" aria-label="Transpose up one semitone">+</button>
+          <button id="reset-key" type="button" aria-label="Reset key">Reset</button>
+        </div>
+      </fieldset>
+    </header>
+
+    <div id="library-errors" class="notice error" role="alert" hidden></div>
+    <noscript><p class="notice error">Enable JavaScript to browse songs and transpose chords.</p></noscript>
+
+    <p id="empty-state" class="empty-state">Choose a song from the library to see its chords and lyrics.</p>
+    <article id="song" hidden aria-labelledby="song-title">
+      <header class="song-header">
+        <p id="song-folder" class="eyebrow"></p>
+        <h2 id="song-title" tabindex="-1"></h2>
+        <p id="written-key"></p>
+      </header>
+      <p id="chart-warnings" class="notice error" role="alert" hidden></p>
+      <div id="chart"></div>
+    </article>
+  </main>
+  </div>
+
+  <script>
+    window.songbookSongs = [];
+    window.songbookLoadErrors = [];
+    window.addEventListener("error", function (event) {
+      if (event.target instanceof HTMLScriptElement && event.target.src) {
+        window.songbookLoadErrors.push("Could not load song file: " + event.target.getAttribute("src"));
+      } else if (event.filename) {
+        window.songbookLoadErrors.push("Script error in " + event.filename + ": " + event.message);
+      }
+    }, true);
+  </script>
+  <!-- Add one relative script reference per song here, before the shared reader. -->
+  <script src="songs/Originals/hold-on.js"></script>
+  <script src="songs/Originals/Acoustic/evening-road.js"></script>
+  <script src="assets/chords.js"></script>
+  <script src="assets/songbook.js"></script>
+</body>
+</html>
